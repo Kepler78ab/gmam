@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "data",
+  "fields": [
+    {
+      "name": "formId",
+      "type": "Chars",
+      "length": 10,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    },
+    {
+      "name": "inputCode",
+      "type": "Chars",
+      "length": 1,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    },
+    {
+      "name": "lotNo",
+      "type": "Reserved",
+      "length": 20,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Error",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    },
+    {
+      "name": "temp",
+      "type": "Numeric",
+      "length": 5,
+      "scale": 3,
+      "rounding": "Truncate",
+      "overflow": "FillChar",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    },
+    {
+      "name": "cnt",
+      "type": "Chars",
+      "length": 2,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Right",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    },
+    {
+      "name": "code",
+      "type": "Chars",
+      "length": 4,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Error",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "*"
+    }
+  ]
+}

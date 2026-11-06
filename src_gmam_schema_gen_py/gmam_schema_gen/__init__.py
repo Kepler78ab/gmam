@@ -8,6 +8,14 @@ from .format_io import (
     parse_text,
     validate_document_with_warnings,
 )
+from .json_io import (
+    dump_json,
+    parse_json_text,
+    load_json_file,
+    save_json_file,
+    document_to_json_dict,
+    is_json_schema_path,
+)
 from .cpp_export import export_cpp
 
 __all__ = [
@@ -21,5 +29,11 @@ __all__ = [
     "dump_text",
     "parse_text",
     "validate_document_with_warnings",
+    "dump_json",
+    "parse_json_text",
+    "load_json_file",
+    "save_json_file",
+    "document_to_json_dict",
+    "is_json_schema_path",
     "export_cpp",
 ]

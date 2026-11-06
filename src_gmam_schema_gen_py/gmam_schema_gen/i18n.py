@@ -9,12 +9,14 @@ import sys
 from copy import deepcopy
 from typing import Any, Dict, List, Optional, Tuple
 
+from .help_texts import HELP_CONTENT_VERSION, help_catalog_for_lang
+
 # 启动时若缺失则写入；用户可改 lang 下文件后重启生效
 DEFAULT_LANGS: Dict[str, Dict[str, Any]] = {
     "zh_CN": {
         "meta": {"lang": "zh_CN", "name": "简体中文"},
         "ui": {
-            "app.title": "GMAM Schema 生成器 v0.0.2",
+            "app.title": "GMAM Schema 生成器 v0.0.4",
             "menu.file": "文件",
             "menu.export": "导出",
             "menu.lang": "语言",
@@ -25,6 +27,7 @@ DEFAULT_LANGS: Dict[str, Dict[str, Any]] = {
             "menu.save_as": "另存为…",
             "menu.exit": "退出",
             "menu.export_cpp": "导出 C++ 片段…",
+            "menu.field_help": "字段参数说明…",
             "menu.about": "关于",
             "btn.new": "新建",
             "btn.open": "打开",
@@ -66,10 +69,10 @@ DEFAULT_LANGS: Dict[str, Dict[str, Any]] = {
             "msg.fix_first": "请先修复校验错误",
             "msg.copied": "已复制到剪贴板",
             "msg.about_body": (
-                "GMAM Schema 生成器 v0.0.2\n"
-                "行内下拉编辑；枚举中英对照来自 ./lang。\n"
-                "底部右侧为 C++ 导出，可直接复制。\n"
-                "数据文件仍保存英文枚举名。"
+                "GMAM Schema 生成器 v0.0.4\n"
+                "行内下拉编辑；按 type 禁用无效列（×）；枚举中英对照来自 ./lang。\n"
+                "帮助 → 字段参数说明（非模态）。\n"
+                "底部右侧为 C++ 导出；数据文件仍保存英文枚举名。"
             ),
             "log.created": "已新建 kind={kind}；点「增行」即可。",
             "log.opened": "已打开: {path}",
@@ -116,7 +119,7 @@ DEFAULT_LANGS: Dict[str, Dict[str, Any]] = {
     "en_US": {
         "meta": {"lang": "en_US", "name": "English"},
         "ui": {
-            "app.title": "GMAM Schema Generator v0.0.2",
+            "app.title": "GMAM Schema Generator v0.0.4",
             "menu.file": "File",
             "menu.export": "Export",
             "menu.lang": "Language",
@@ -127,6 +130,7 @@ DEFAULT_LANGS: Dict[str, Dict[str, Any]] = {
             "menu.save_as": "Save As…",
             "menu.exit": "Exit",
             "menu.export_cpp": "Export C++ snippet…",
+            "menu.field_help": "Field parameter help…",
             "menu.about": "About",
             "btn.new": "New",
             "btn.open": "Open",
@@ -168,10 +172,10 @@ DEFAULT_LANGS: Dict[str, Dict[str, Any]] = {
             "msg.fix_first": "Fix validation errors first",
             "msg.copied": "Copied to clipboard",
             "msg.about_body": (
-                "GMAM Schema Generator v0.0.2\n"
-                "Inline enum dropdowns; labels from ./lang.\n"
-                "C++ export is on the bottom-right panel.\n"
-                "Schema files still store English enum codes."
+                "GMAM Schema Generator v0.0.4\n"
+                "Inline enums; inactive columns disabled with × by type.\n"
+                "Help → Field parameter help (modeless).\n"
+                "C++ export on the bottom-right; files keep English enum codes."
             ),
             "log.created": "Created kind={kind}; click Add to insert rows.",
             "log.opened": "Opened: {path}",
@@ -217,6 +221,10 @@ DEFAULT_LANGS: Dict[str, Dict[str, Any]] = {
     },
 }
 
+# 附加 help 段（列 + 枚举说明）
+DEFAULT_LANGS["zh_CN"]["help"] = help_catalog_for_lang("zh_CN")
+DEFAULT_LANGS["en_US"]["help"] = help_catalog_for_lang("en_US")
+
 ENUM_CODE_KEYS = {
     "type": ("Numeric", "Chars", "Reserved"),
     "rounding": ("Truncate", "Round"),
@@ -238,8 +246,25 @@ def lang_dir() -> str:
     return os.path.join(app_base_dir(), "lang")
 
 
+def _deep_merge_missing(dst: Dict[str, Any], src: Dict[str, Any]) -> bool:
+    """把 src 中 dst 缺失的键补上；返回是否有改动。"""
+    changed = False
+    for key, val in src.items():
+        if key not in dst:
+            dst[key] = deepcopy(val)
+            changed = True
+        elif isinstance(val, dict) and isinstance(dst.get(key), dict):
+            if _deep_merge_missing(dst[key], val):
+                changed = True
+    return changed
+
+
 def ensure_lang_files(directory: Optional[str] = None) -> str:
-    """确保 ./lang 存在，并写入缺失的默认 zh_CN / en_US。返回目录路径。"""
+    """确保 ./lang 存在；缺失则整文件写入；已存在则补缺失键。
+
+    help 段：若 `_version` ≠ 内置 HELP_CONTENT_VERSION，则整段覆盖为内置
+    （L1，保证文案修订能落到用户机）。
+    """
     d = directory or lang_dir()
     os.makedirs(d, exist_ok=True)
     for code, catalog in DEFAULT_LANGS.items():
@@ -247,6 +272,29 @@ def ensure_lang_files(directory: Optional[str] = None) -> str:
         if not os.path.isfile(path):
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(catalog, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                existing = json.load(f)
+        except (OSError, json.JSONDecodeError, TypeError):
+            continue
+        if not isinstance(existing, dict):
+            continue
+        # L1：必须先按「文件里原有」_version 判断，再 deep_merge。
+        # 否则 merge 会先把内置 _version 补进旧 help，导致永远跳过覆盖。
+        builtin_help = catalog.get("help") or {}
+        cur_help = existing.get("help") if isinstance(existing.get("help"), dict) else {}
+        cur_ver = cur_help.get("_version") if isinstance(cur_help, dict) else None
+        changed = False
+        if cur_ver != HELP_CONTENT_VERSION:
+            existing["help"] = deepcopy(builtin_help)
+            changed = True
+        if _deep_merge_missing(existing, catalog):
+            changed = True
+        if changed:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(existing, f, ensure_ascii=False, indent=2)
                 f.write("\n")
     return d
 
@@ -347,3 +395,15 @@ class I18n:
 
     def lang_name(self) -> str:
         return (self._data.get("meta") or {}).get("name") or self.lang_code
+
+    def help(self, key: str) -> str:
+        """help 段文案；缺键回退 DEFAULT_LANGS。"""
+        help_map = self._data.get("help") or {}
+        text = help_map.get(key)
+        if text is None:
+            text = (
+                DEFAULT_LANGS["zh_CN"].get("help", {}).get(key)
+                or DEFAULT_LANGS["en_US"].get("help", {}).get(key)
+                or key
+            )
+        return str(text)

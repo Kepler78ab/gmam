@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "header",
+  "fields": [
+    {
+      "name": "sync",
+      "type": "Chars",
+      "offset": 0,
+      "length": 2,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Error",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    },
+    {
+      "name": "cmd",
+      "type": "Numeric",
+      "offset": 2,
+      "length": 1,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "FillChar",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    },
+    {
+      "name": "pad",
+      "type": "Reserved",
+      "offset": 7,
+      "length": 3,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Error",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    }
+  ]
+}

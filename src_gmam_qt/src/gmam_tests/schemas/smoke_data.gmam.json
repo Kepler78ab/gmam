@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "data",
+  "comment": "gmamSmokeTest dataSchema",
+  "fields": [
+    {
+      "name": "temp",
+      "type": "Numeric",
+      "length": 5,
+      "scale": 3,
+      "rounding": "Truncate",
+      "overflow": "FillChar",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingFill": "\\0",
+      "missingPolicy": "TreatAsMissing"
+    },
+    {
+      "name": "volt",
+      "type": "Numeric",
+      "length": 4,
+      "scale": 1,
+      "rounding": "Round",
+      "overflow": "FillChar",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingFill": "\\0",
+      "missingPolicy": "TreatAsMissing"
+    },
+    {
+      "name": "id",
+      "type": "Chars",
+      "length": 6,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Error",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingFill": "\\0",
+      "missingPolicy": "TreatAsMissing"
+    },
+    {
+      "name": "reserve",
+      "type": "Reserved",
+      "length": 3,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Error",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingFill": "\\0",
+      "missingPolicy": "TreatAsMissing"
+    },
+    {
+      "name": "note",
+      "type": "Chars",
+      "length": 5,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingFill": "\\0",
+      "missingPolicy": "TreatAsMissing"
+    },
+    {
+      "name": "big",
+      "type": "Numeric",
+      "length": 3,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "FillChar",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingFill": "\\0",
+      "missingPolicy": "TreatAsMissing"
+    }
+  ]
+}

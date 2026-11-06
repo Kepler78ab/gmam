@@ -1,6 +1,7 @@
 #include "GmamSelfTest.h"
 
 #include "DataContentBuilder.h"
+#include "SchemaLoader.h"
 #include "HeaderBuilder.h"   // 工程侧 extras（非 module_gmam）
 #include "TelegramCompose.h"
 
@@ -119,52 +120,16 @@ QByteArray assembleT9Legacy(const T9AssembleInput& in, QString& error)
 
 QVector<FieldDetail> makeT9GmamSchema()
 {
-    // name, type, length, scale, rounding, overflow, overflowFill
-    // 旧风格字段一律 Chars + Truncate；未采集位用 Reserved
-    return QVector<FieldDetail>{
-        { QStringLiteral("formId"),                     FieldType::Chars,    10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("inputCode"),                  FieldType::Chars,     1, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("lotNo"),                      FieldType::Reserved, 20, 0, Rounding::Truncate, OverflowPolicy::Error,    '9' },
-        { QStringLiteral("HeatNo"),                     FieldType::Reserved, 10, 0, Rounding::Truncate, OverflowPolicy::Error,    '9' },
-        { QStringLiteral("testNum"),                    FieldType::Reserved,  1, 0, Rounding::Truncate, OverflowPolicy::Error,    '9' },
-        { QStringLiteral("testSeq"),                    FieldType::Reserved,  1, 0, Rounding::Truncate, OverflowPolicy::Error,    '9' },
-        { QStringLiteral("shiftWork"),                  FieldType::Reserved,  6, 0, Rounding::Truncate, OverflowPolicy::Error,    '9' },
-        { QStringLiteral("sampStatus"),                 FieldType::Reserved,  2, 0, Rounding::Truncate, OverflowPolicy::Error,    '9' },
-        { QStringLiteral("sampleId"),                   FieldType::Chars,    20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("testType"),                   FieldType::Reserved,  1, 0, Rounding::Truncate, OverflowPolicy::Error,    '9' },
-        { QStringLiteral("couponCode"),                 FieldType::Reserved, 10, 0, Rounding::Truncate, OverflowPolicy::Error,    '9' },
-        { QStringLiteral("numberOfAnalysisElements"),   FieldType::Chars,     2, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-
-        { QStringLiteral("element_0"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_0"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_0"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("element_1"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_1"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_1"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("element_2"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_2"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_2"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("element_3"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_3"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_3"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("element_4"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_4"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_4"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("element_5"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_5"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_5"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("element_6"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_6"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_6"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("element_7"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_7"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_7"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("element_8"), FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("result_8"),  FieldType::Chars, 10, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-        { QStringLiteral("unit_8"),    FieldType::Chars, 20, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-
-        { QStringLiteral("end"), FieldType::Chars, 1, 0, Rounding::Truncate, OverflowPolicy::Truncate, '9' },
-    };
+    // 旧风格字段一律 Chars + Truncate；未采集位用 Reserved — 见 schemas/t9_data.gmam.json
+    QVector<FieldDetail> schema;
+    QStringList loadErrors;
+    if (!gmam::loadDataSchemaFile(QStringLiteral("schemas/t9_data.gmam.json"),
+                                  schema, loadErrors)) {
+        qWarning() << "load T9 schema failed:" << loadErrors
+                   << "resolved=" << gmam::resolveSchemaPath(QStringLiteral("schemas/t9_data.gmam.json"));
+        return {};
+    }
+    return schema;
 }
 
 // 同一业务输入 → GMAM DataContentBuilder（Chars + Truncate）
@@ -204,7 +169,12 @@ QByteArray assembleT9Gmam(const T9AssembleInput& in, QString& error)
     }
     values.insert(QStringLiteral("end"), QString(QChar(0)));
 
-    DataContentBuilder builder(makeT9GmamSchema());
+    const QVector<FieldDetail> schema = makeT9GmamSchema();
+    if (schema.isEmpty()) {
+        error = QStringLiteral("T9 schema 加载失败（schemas/t9_data.gmam.json）");
+        return {};
+    }
+    DataContentBuilder builder(schema);
     QStringList errors;
     const QByteArray out = builder.build(values, errors);
     if (!errors.isEmpty()) {
@@ -300,15 +270,14 @@ bool gmamSmokeTest()
 {
     QStringList errors;
 
-    QVector<FieldDetail> dataSchema = {
-        makeNumericField(QStringLiteral("temp"), 5, 3, Rounding::Truncate),
-        makeNumericField(QStringLiteral("volt"), 4, 1, Rounding::Round),
-        makeCharsField(QStringLiteral("id"), 6),
-        makeReservedField(QStringLiteral("reserve"), 3),
-        makeCharsField(QStringLiteral("note"), 5, OverflowPolicy::Truncate),
-        makeNumericField(QStringLiteral("big"), 3, 0, Rounding::Truncate,
-                         OverflowPolicy::FillChar),
-    };
+    QVector<FieldDetail> dataSchema;
+    if (!gmam::loadDataSchemaFile(QStringLiteral("schemas/smoke_data.gmam.json"),
+                                  dataSchema, errors)) {
+        qWarning() << "load smoke schema failed:" << errors
+                   << "resolved=" << gmam::resolveSchemaPath(QStringLiteral("schemas/smoke_data.gmam.json"));
+        return false;
+    }
+    errors.clear();
     DataContentBuilder dataBuilder(dataSchema);
 
     QHash<QString, QString> values;
@@ -444,6 +413,20 @@ bool gmamSmokeTest()
             return false;
         }
         qInfo() << "EmptyIsValue OK:" << out;
+    }
+
+    // SchemaLoader：拒绝 kind=header
+    {
+        QVector<FieldDetail> rejected;
+        QStringList loadErrors;
+        const bool okLoad = gmam::loadDataSchemaFile(
+            QStringLiteral("schemas/bad_header.gmam.json"), rejected, loadErrors);
+        if (okLoad || rejected.size() != 0 || loadErrors.isEmpty()) {
+            qWarning() << "expected header reject, ok=" << okLoad
+                       << "size=" << rejected.size() << loadErrors;
+            return false;
+        }
+        qInfo() << "SchemaLoader reject header OK:" << loadErrors;
     }
 
     return true;

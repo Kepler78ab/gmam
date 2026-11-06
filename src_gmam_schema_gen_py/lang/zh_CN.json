@@ -65,7 +65,8 @@
     "log.warn": "[警告] {msg}",
     "log.lang_switched": "界面语言已切换为 {name}（./lang）",
     "log.lang_ready": "语言目录: {path}",
-    "log.exported": "已生成 C++ 到右侧面板"
+    "log.exported": "已生成 C++ 到右侧面板",
+    "menu.field_help": "字段参数说明…"
   },
   "column": {
     "#": "#",
@@ -96,5 +97,40 @@
     "align.Right": "右对齐",
     "missingPolicy.TreatAsMissing": "空视为缺失",
     "missingPolicy.EmptyIsValue": "空串也是值"
+  },
+  "help": {
+    "_version": 3,
+    "window.title": "字段参数说明",
+    "list.title": "主题",
+    "body.title": "说明",
+    "btn.close": "关闭",
+    "intro": "下列说明对应 schema 各列及枚举取值（与 C++ FieldDetail 一致）。\n同名 Truncate 请看前缀：Rounding::… 管小数；OverflowPolicy::… 管超长。\n表格中标 × 并禁用的列：当前条件下编码不生效，存盘仍保留原值。\n本窗口为非模态，可边编辑边查阅。",
+    "section.col": "【列】",
+    "section.enum": "【枚举】",
+    "col.name": "字段名，与业务传入的 values[name] 对应；错误信息里也会带上。\n同文件内建议唯一。",
+    "col.type": "字段类型，决定编码路径：Numeric / Chars / Reserved。\n切换 type 后，部分列会禁用（标 ×）。\n例如 Chars 下 scale、rounding 无效；Reserved 下多数策略列无效。",
+    "col.offset": "仅 kind=header：字段在定长头缓冲中的起始字节偏移。\nkind=data 无此列（顺序拼接，无空洞 offset）。",
+    "col.length": "固定占位字节数；编码后该字段长度恒等于 length，并计入 totalLength。\n须为正整数；Numeric 建议 ≤ 18。",
+    "col.scale": "仅 Numeric：小数放大位数。真实值按字符串解析后按 10^scale 放大，小数点不写入报文。\nChars / Reserved 下不生效（UI 会禁用）。",
+    "col.rounding": "仅 Numeric：scale 之后多余小数位如何处理。\n取值见 Rounding::Truncate（丢掉多余小数）与 Rounding::Round（四舍五入）。\n注意：这与 OverflowPolicy::Truncate（编码结果超 length 时截断）不是一回事。\nChars / Reserved 下不生效。",
+    "col.overflow": "编码结果字节长度 > length 时的策略：\nOverflowPolicy::Error 报错；OverflowPolicy::Truncate 按 align 截断超长部分；OverflowPolicy::FillChar 整段填 overflowFill。\nReserved 编码固定空格，本列不生效。\n仅 FillChar 时 overflowFill 参与编码（其它取值下 UI 可禁用 overflowFill）。",
+    "col.overflowFill": "仅当 overflow = OverflowPolicy::FillChar 时使用的填充字符（常用 9）。\nError / Truncate 时本列不参与编码。\n可用单字符或转义 \\0 \\s \\\\。",
+    "col.align": "不足 length 时的对齐：ByType（Numeric 右、Chars 左）、Left、Right。\n当 overflow = OverflowPolicy::Truncate 时，还决定超长截断保留左侧还是右侧。\n与 Rounding::Truncate（小数截断）无关。\nReserved 不生效。",
+    "col.padFill": "字段有值且编码后不足 length 时，用什么字符补齐。\n\\0 为哨兵：Numeric→'0'，Chars→空格。\n缺值走 missingFill，不看 padFill。\nReserved 固定空格，本列不生效。",
+    "col.missingPolicy": "何时算「缺值」从而整段填 missingFill、不调用正常 encode：\nTreatAsMissing：无 key，或 trim 后空串。\nEmptyIsValue：仅无 key；空串仍按正常值编码（Chars 常得到全 padFill）。\n两种策略在「无 key」时都会用到 missingFill。\nReserved 下不生效。",
+    "col.missingFill": "缺值时整段填充的字符；编码失败时的失败占位也用 resolve 后的 missingFill。\n\\0 哨兵：Numeric→'0'，Chars→空格。\n先看 missingPolicy 判定是否缺值，再使用本列。\nReserved 不读 values，实质可忽略。",
+    "enum.type.Numeric": "数值型：解析数字串（拒负数等），按 scale / Rounding 放大，再 align+pad。\n超长走 OverflowPolicy。",
+    "enum.type.Chars": "字符型：Latin1 字节，按 align+pad；超长走 OverflowPolicy。\nscale / Rounding 无效（表格会打 ×）。",
+    "enum.type.Reserved": "预留：忽略 values，输出 length 个空格。\nscale / rounding / overflow / align / missing 等均不参与编码（表格会打 ×）。",
+    "enum.rounding.Truncate": "Rounding::Truncate（小数）：scale 之后多余小数位直接丢掉（Numeric 默认）。\n例：值 1.239、scale=2 → 按放大规则得到小数两位后截断，与 OverflowPolicy::Truncate 无关。",
+    "enum.rounding.Round": "Rounding::Round（小数）：看第 scale+1 位，≥5 则向 scale 位进位。\n仅作用于 Numeric 小数处理，不是超长截断。",
+    "enum.overflow.Error": "OverflowPolicy::Error：编码后长度 > length 时记入 errors，该字段失败（结构体默认）。\n不使用 overflowFill。",
+    "enum.overflow.Truncate": "OverflowPolicy::Truncate（超长）：按 resolve 后的 align 截到 length（左对齐保留左侧，右对齐保留右侧）。\n不是 Rounding::Truncate；不使用 overflowFill。",
+    "enum.overflow.FillChar": "OverflowPolicy::FillChar：整字段填 overflowFill（协议数值溢出常填 9），不再保留原数字/字符内容。\n此时 overflowFill 列生效。",
+    "enum.align.ByType": "跟随类型默认：Numeric→Right，Chars→Left。",
+    "enum.align.Left": "左对齐，右侧补 padFill。\n当 overflow = OverflowPolicy::Truncate 时，超长截断保留左侧。\n与 Rounding::Truncate（小数）无关。",
+    "enum.align.Right": "右对齐，左侧补 padFill。\n当 overflow = OverflowPolicy::Truncate 时，超长截断保留右侧。\n与 Rounding::Truncate（小数）无关。",
+    "enum.missingPolicy.TreatAsMissing": "无 key，或 trim 后空串 → 整段 missingFill，不调用 encode（默认）。",
+    "enum.missingPolicy.EmptyIsValue": "仅无 key → missingFill；空串按正常值走 encode（Chars 常得全 padFill）。\n无 key 时仍需要 missingFill，故 UI 不因本策略禁用 missingFill。"
   }
 }

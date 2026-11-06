@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""行编辑对话框。"""
+"""行编辑对话框（按 type / overflow 禁用无效列，与行内表格一致）。"""
 
 from __future__ import annotations
 
@@ -14,8 +14,12 @@ from ..model import (
     OVERFLOWS,
     ROUNDINGS,
     Kind,
+    inactive_columns_for_row,
 )
 from ..format_io import decode_char_cell
+
+INACTIVE_MARK = "×"
+INACTIVE_FG = "#b00020"
 
 
 class RowEditDialog(tk.Toplevel):
@@ -32,6 +36,9 @@ class RowEditDialog(tk.Toplevel):
         frm.grid(row=0, column=0, sticky="nsew")
 
         self.vars: Dict[str, tk.Variable] = {}
+        self._widgets: Dict[str, tk.Widget] = {}
+        self._marks: Dict[str, tk.Label] = {}
+
         fields = [
             ("name", "name", None),
             ("type", "type", FIELD_TYPES),
@@ -47,18 +54,33 @@ class RowEditDialog(tk.Toplevel):
                 ("overflowFill", "overflowFill (单字符或 \\0 \\s)", None),
                 ("align", "align", ALIGNS),
                 ("padFill", "padFill", None),
-                ("missingFill", "missingFill", None),
                 ("missingPolicy", "missingPolicy", MISSING_POLICIES),
+                ("missingFill", "missingFill", None),
             ]
         )
 
         src = row or {}
         for i, (key, label, choices) in enumerate(fields):
             ttk.Label(frm, text=label).grid(row=i, column=0, sticky="w", pady=2)
+            cell = ttk.Frame(frm)
+            cell.grid(row=i, column=1, sticky="ew", pady=2)
+            mark = tk.Label(cell, text="", width=2, fg=INACTIVE_FG, font=("Segoe UI", 10, "bold"))
+            mark.pack(side=tk.RIGHT)
+            self._marks[key] = mark
+
             if choices:
-                var = tk.StringVar(value=str(src.get(key, choices[0])))
-                cb = ttk.Combobox(frm, textvariable=var, values=choices, state="readonly", width=28)
-                cb.grid(row=i, column=1, sticky="ew", pady=2)
+                default = str(src.get(key, choices[0]))
+                var = tk.StringVar(value=default)
+                cb = ttk.Combobox(
+                    cell, textvariable=var, values=choices, state="readonly", width=28
+                )
+                cb.pack(side=tk.LEFT, fill=tk.X, expand=True)
+                cb.bind("<MouseWheel>", lambda e: "break")
+                cb.bind("<Button-4>", lambda e: "break")
+                cb.bind("<Button-5>", lambda e: "break")
+                self._widgets[key] = cb
+                if key in ("type", "overflow"):
+                    cb.bind("<<ComboboxSelected>>", lambda e: self._apply_sensitivity())
             else:
                 default = src.get(key, "")
                 if key in ("length", "scale", "offset") and default == "":
@@ -66,7 +88,9 @@ class RowEditDialog(tk.Toplevel):
                 if key in ("padFill", "missingFill", "overflowFill") and default == "":
                     default = r"\0" if key != "overflowFill" else "9"
                 var = tk.StringVar(value=str(default))
-                ttk.Entry(frm, textvariable=var, width=30).grid(row=i, column=1, sticky="ew", pady=2)
+                ent = ttk.Entry(cell, textvariable=var, width=30)
+                ent.pack(side=tk.LEFT, fill=tk.X, expand=True)
+                self._widgets[key] = ent
             self.vars[key] = var
 
         btns = ttk.Frame(frm)
@@ -75,7 +99,24 @@ class RowEditDialog(tk.Toplevel):
         ttk.Button(btns, text="取消", command=self.destroy).pack(side=tk.LEFT, padx=4)
 
         self.bind("<Return>", lambda e: self._ok())
+        self._apply_sensitivity()
         self.wait_window(self)
+
+    def _apply_sensitivity(self):
+        field_type = str(self.vars["type"].get() if "type" in self.vars else "Chars")
+        overflow = str(self.vars["overflow"].get() if "overflow" in self.vars else "Error")
+        inactive = inactive_columns_for_row(field_type, overflow)
+        for key, w in self._widgets.items():
+            if key == "type":
+                continue
+            dead = key in inactive
+            mark = self._marks.get(key)
+            if isinstance(w, ttk.Combobox):
+                w.configure(state="disabled" if dead else "readonly")
+            else:
+                w.configure(state="disabled" if dead else "normal")
+            if mark is not None:
+                mark.configure(text=INACTIVE_MARK if dead else "")
 
     def _ok(self):
         data = {k: v.get().strip() for k, v in self.vars.items()}

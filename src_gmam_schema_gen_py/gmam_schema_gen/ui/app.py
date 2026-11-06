@@ -18,6 +18,7 @@ from ..format_io import (
 from ..cpp_export import export_cpp
 from ..i18n import I18n, ensure_lang_files, list_lang_files
 from .table_view import InlineSchemaTable
+from .help_panel import show_field_help, refresh_field_help_i18n
 
 
 class KindDialog(tk.Toplevel):
@@ -110,6 +111,7 @@ class SchemaApp(tk.Tk):
         self.lang_m = tk.Menu(self.menubar, tearoff=0)
 
         self.help_m = tk.Menu(self.menubar, tearoff=0)
+        self.help_m.add_command(command=self.on_field_help)
         self.help_m.add_command(command=self.on_about)
 
         self.config(menu=self.menubar)
@@ -199,7 +201,8 @@ class SchemaApp(tk.Tk):
         self.file_m.entryconfig(3, label=i.t("menu.save_as"))
         self.file_m.entryconfig(5, label=i.t("menu.exit"))
         self.exp_m.entryconfig(0, label=i.t("menu.export_cpp"))
-        self.help_m.entryconfig(0, label=i.t("menu.about"))
+        self.help_m.entryconfig(0, label=i.t("menu.field_help"))
+        self.help_m.entryconfig(1, label=i.t("menu.about"))
         self._rebuild_lang_menu()
 
         key_map = {
@@ -254,7 +257,11 @@ class SchemaApp(tk.Tk):
         self._apply_ui_texts()
         self._reload_table()
         self._update_status()
+        refresh_field_help_i18n(self.i18n)
         self._log(self.i18n.t("log.lang_switched", name=self.i18n.lang_name()))
+
+    def on_field_help(self):
+        show_field_help(self, self.i18n)
 
     def on_new(self):
         dlg = KindDialog(self, self.i18n)
@@ -270,7 +277,14 @@ class SchemaApp(tk.Tk):
     def on_open(self):
         path = filedialog.askopenfilename(
             title=self.i18n.t("dlg.open.title"),
-            filetypes=[("GMAM schema", "*.gmam.txt"), ("Text", "*.txt"), ("All", "*.*")],
+            filetypes=[
+                ("GMAM schema", "*.gmam.json *.gmam.txt"),
+                ("GMAM JSON", "*.gmam.json"),
+                ("GMAM Text", "*.gmam.txt"),
+                ("JSON", "*.json"),
+                ("Text", "*.txt"),
+                ("All", "*.*"),
+            ],
         )
         if not path:
             return
@@ -311,8 +325,13 @@ class SchemaApp(tk.Tk):
         self._sync_doc_from_table()
         path = filedialog.asksaveasfilename(
             title=self.i18n.t("dlg.save_as.title"),
-            defaultextension=".gmam.txt",
-            filetypes=[("GMAM schema", "*.gmam.txt"), ("Text", "*.txt")],
+            defaultextension=".gmam.json",
+            filetypes=[
+                ("GMAM JSON", "*.gmam.json"),
+                ("GMAM Text", "*.gmam.txt"),
+                ("JSON", "*.json"),
+                ("Text", "*.txt"),
+            ],
         )
         if not path:
             return

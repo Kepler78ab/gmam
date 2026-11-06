@@ -65,7 +65,8 @@
     "log.warn": "[warn] {msg}",
     "log.lang_switched": "UI language: {name} (./lang)",
     "log.lang_ready": "Language dir: {path}",
-    "log.exported": "C++ written to right panel"
+    "log.exported": "C++ written to right panel",
+    "menu.field_help": "Field parameter help…"
   },
   "column": {
     "#": "#",
@@ -96,5 +97,40 @@
     "align.Right": "right align",
     "missingPolicy.TreatAsMissing": "empty → missing",
     "missingPolicy.EmptyIsValue": "empty is a value"
+  },
+  "help": {
+    "_version": 3,
+    "window.title": "Field parameter help",
+    "list.title": "Topics",
+    "body.title": "Description",
+    "btn.close": "Close",
+    "intro": "Schema columns and enum values (same as C++ FieldDetail).\nSame name Truncate: Rounding::… = fraction digits; OverflowPolicy::… = over-length.\nColumns marked × are inactive under current rules; values are still saved.\nThis window is modeless — keep editing while reading.",
+    "section.col": "[Column]",
+    "section.enum": "[Enum]",
+    "col.name": "Field name; matches values[name]. Also appears in error text.\nPrefer unique names in one file.",
+    "col.type": "Field type: Numeric / Chars / Reserved — selects the encode path.\nChanging type may disable some columns (×).\ne.g. Chars: scale/rounding unused; Reserved: most policy columns unused.",
+    "col.offset": "header kind only: start offset in the fixed header buffer.\ndata kind has no offset (sequential append).",
+    "col.length": "Fixed width in bytes; encoded field length always equals length.\nMust be > 0; Numeric preferably ≤ 18.",
+    "col.scale": "Numeric only: decimal scale. Value is scaled by 10^scale; no '.' on the wire.\nInactive for Chars / Reserved.",
+    "col.rounding": "Numeric only: how to handle fraction digits beyond scale.\nSee Rounding::Truncate vs Rounding::Round.\nNot the same as OverflowPolicy::Truncate (cut when longer than length).\nInactive for Chars / Reserved.",
+    "col.overflow": "When encoded byte length > length:\nOverflowPolicy::Error; OverflowPolicy::Truncate (by align); OverflowPolicy::FillChar (fill overflowFill).\nInactive for Reserved.\noverflowFill applies only when FillChar (UI may disable it otherwise).",
+    "col.overflowFill": "Fill byte only when overflow = OverflowPolicy::FillChar (often '9').\nUnused for Error / Truncate.\nSingle char or escapes \\0 \\s \\\\.",
+    "col.align": "Padding side when short: ByType (N right, C left), Left, or Right.\nIf overflow = OverflowPolicy::Truncate, also chooses which side to keep when cutting.\nUnrelated to Rounding::Truncate.\nInactive for Reserved.",
+    "col.padFill": "Pad byte when the encoded value is shorter than length.\n\\0 sentinel: Numeric→'0', Chars→space.\nMissing values use missingFill, not padFill.\nInactive for Reserved.",
+    "col.missingPolicy": "When to treat as missing (whole field → missingFill, skip normal encode):\nTreatAsMissing: absent key or blank after trim.\nEmptyIsValue: only absent key; empty string encodes normally (Chars often all padFill).\nBoth policies use missingFill when the key is absent.\nInactive for Reserved.",
+    "col.missingFill": "Byte used for missing whole-field fill; also used for failed-encode placeholders.\n\\0 sentinel: Numeric→'0', Chars→space.\nDecide with missingPolicy first, then this fill.\nMostly irrelevant for Reserved.",
+    "enum.type.Numeric": "Parse digits, apply scale / Rounding, then align+pad; over-length uses OverflowPolicy.",
+    "enum.type.Chars": "Latin1 bytes with align+pad; over-length uses OverflowPolicy.\nscale / Rounding unused (× in the grid).",
+    "enum.type.Reserved": "Ignore values; emit length spaces.\nscale/rounding/overflow/align/missing unused (× in the grid).",
+    "enum.rounding.Truncate": "Rounding::Truncate (fraction): drop digits beyond scale (Numeric default).\nNot OverflowPolicy::Truncate.",
+    "enum.rounding.Round": "Rounding::Round (fraction): round half up at digit scale+1.\nNumeric fraction only — not over-length cutting.",
+    "enum.overflow.Error": "OverflowPolicy::Error: length > length → errors, field fails (struct default).\nDoes not use overflowFill.",
+    "enum.overflow.Truncate": "OverflowPolicy::Truncate (over-length): keep left or right side per resolved align.\nNot Rounding::Truncate; does not use overflowFill.",
+    "enum.overflow.FillChar": "OverflowPolicy::FillChar: fill entire field with overflowFill (often '9').\noverflowFill column is active.",
+    "enum.align.ByType": "Numeric→Right, Chars→Left.",
+    "enum.align.Left": "Left align; pad on the right.\nIf overflow = OverflowPolicy::Truncate, keep the left when cutting.\nUnrelated to Rounding::Truncate.",
+    "enum.align.Right": "Right align; pad on the left.\nIf overflow = OverflowPolicy::Truncate, keep the right when cutting.\nUnrelated to Rounding::Truncate.",
+    "enum.missingPolicy.TreatAsMissing": "Absent key or blank → whole missingFill, skip encode (default).",
+    "enum.missingPolicy.EmptyIsValue": "Only absent key → missingFill; empty string encodes normally.\nmissingFill stays enabled because absent keys still need it."
   }
 }

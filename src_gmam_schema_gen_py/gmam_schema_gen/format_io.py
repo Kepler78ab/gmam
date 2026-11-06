@@ -102,15 +102,34 @@ def parse_text(text: str) -> SchemaDocument:
     if kind is None:
         errors.append("缺少 kind=data|header")
     expected = HEADER_COLUMNS if kind == "header" else DATA_COLUMNS
-    if header_cols and header_cols != expected:
-        errors.append(
-            f"表头不匹配 kind={kind}，期望: {'|'.join(expected)}"
-        )
+    # 列序可变（v0.0.6 曾对调 missingPolicy/missingFill）；按列名集合校验即可
+    if header_cols:
+        exp_set = set(expected)
+        got_set = set(header_cols)
+        if got_set != exp_set:
+            missing = sorted(exp_set - got_set)
+            extra = sorted(got_set - exp_set)
+            parts = [f"表头列名不匹配 kind={kind}"]
+            if missing:
+                parts.append(f"缺少: {', '.join(missing)}")
+            if extra:
+                parts.append(f"多余: {', '.join(extra)}")
+            parts.append(f"期望列（顺序可不同）: {'|'.join(expected)}")
+            errors.append("；".join(parts))
+        elif len(header_cols) != len(expected):
+            errors.append(
+                f"表头有重复列名（共 {len(header_cols)} 列，期望 {len(expected)}）"
+            )
 
     if errors or kind is None:
         raise SchemaFormatError(errors or ["解析失败"])
 
-    doc = SchemaDocument(kind=kind, version=version, rows=rows)  # type: ignore[arg-type]
+    # 归一到当前规范列序，便于另存时写出新表头
+    norm_rows: List[dict] = []
+    for r in rows:
+        norm_rows.append({c: str(r.get(c, "")) for c in expected})
+
+    doc = SchemaDocument(kind=kind, version=version, rows=norm_rows)  # type: ignore[arg-type]
     errs, _warns = validate_document_with_warnings(doc)
     if errs:
         raise SchemaFormatError(errs)
@@ -197,6 +216,11 @@ def dump_text(doc: SchemaDocument) -> str:
 
 
 def load_file(path: str) -> SchemaDocument:
+    """按扩展名加载：`.gmam.json` / `.json` → JSON，其余按 txt。"""
+    from .json_io import is_json_schema_path, load_json_file
+
+    if is_json_schema_path(path):
+        return load_json_file(path)
     with open(path, "r", encoding="utf-8") as f:
         doc = parse_text(f.read())
     doc.path = path
@@ -204,9 +228,15 @@ def load_file(path: str) -> SchemaDocument:
 
 
 def save_file(doc: SchemaDocument, path: str) -> None:
+    """按扩展名保存：`.gmam.json` / `.json` → JSON，其余写 txt。"""
+    from .json_io import is_json_schema_path, save_json_file
+
     errs, _ = validate_document_with_warnings(doc)
     if errs:
         raise SchemaFormatError(errs)
+    if is_json_schema_path(path):
+        save_json_file(doc, path)
+        return
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(dump_text(doc))
     doc.path = path
