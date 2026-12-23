@@ -1,0 +1,8 @@
+# GMAM Schema
+version=1
+kind=data
+name|type|length|scale|rounding|overflow|overflowFill|align|padFill|missingPolicy|missingFill
+msgLength|Chars|6|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+lineNum|Chars|5|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+msgNum|Chars|10|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+msgType|Chars|1|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s

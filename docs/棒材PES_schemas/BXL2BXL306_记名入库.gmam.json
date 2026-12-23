@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "kind": "data",
+  "fields": [
+    {
+      "name": "FORM_ID",
+      "type": "Chars",
+      "length": 12,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "OPER_FLAG",
+      "type": "Chars",
+      "length": 1,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "SENDER_CODE",
+      "type": "Chars",
+      "length": 2,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "RECEIVER_CODE",
+      "type": "Chars",
+      "length": 2,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "ROLL_BATCH_NO",
+      "type": "Chars",
+      "length": 20,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    }
+  ]
+}

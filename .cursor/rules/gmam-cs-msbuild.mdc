@@ -1,0 +1,66 @@
+---
+description: GMAM C#（net472）MSBuild 编译约定；系统 PATH 已有 msbuild，直接调用即可
+globs: docs_cs/**,src_gmam_cs/**,**/*.csproj,**/*.sln,**/*.cs
+alwaysApply: false
+---
+
+# GMAM C# 构建规则（本机）
+
+## 目标框架
+
+- **最低 / 主目标：`net472`（.NET Framework 4.7.2）**
+- 不要默认写成 net6/net8；若多目标，必须仍包含 `net472`。
+
+## 工程布局
+
+```text
+src_gmam_cs/
+  Gmam.sln
+  module.gmam/          # 类库（组报核心）
+  module.tcp/           # 待建：TCP 客户端（方案见 docs_cs/module_tcp/0.1/）
+  moduletest/           # 控制台冒烟（可同时引用 gmam + tcp）
+```
+
+- 命名空间扁平：`Gmam` / `ModuleTcp`（不要 Java 式多层包名）。
+- 模块间用普通 `ProjectReference`，不要搞额外包引用花样。
+- 文档：`docs_cs/<module>/<version>/`，命名见 `docs-cs-naming.mdc`。
+
+## MSBuild
+
+- **直接使用 PATH 中的 `msbuild`**（本机系统变量已配置）。
+- **禁止**为找 MSBuild 再跑 `vswhere` / 全盘搜索 / 拼绝对路径命令（除非 `Get-Command msbuild` 失败）。
+- 备忘（仅 PATH 失效时）：`E:\dev\IDE\Visual Studio\Microsoft Visual Studio 2026\18\Community\MSBuild\Current\Bin\MSBuild.exe`
+
+## 推荐编译命令
+
+在仓库根目录：
+
+```powershell
+msbuild "src_gmam_cs\Gmam.sln" /restore /p:Configuration=Debug /p:Platform="Any CPU" /v:m
+```
+
+单项目：
+
+```powershell
+msbuild "src_gmam_cs\module.gmam\module.gmam.csproj" /restore /p:Configuration=Release /v:m
+msbuild "src_gmam_cs\moduletest\moduletest.csproj" /restore /p:Configuration=Debug /v:m
+```
+
+跑冒烟（先编再跑）：
+
+```powershell
+msbuild "src_gmam_cs\Gmam.sln" /restore /p:Configuration=Debug /v:m
+& "src_gmam_cs\moduletest\bin\Debug\net472\moduletest.exe"
+```
+
+- 使用 **`/restore`**，不要假设已还原。
+- 本仓库 net472 约定用 **`msbuild`**，不要默认 `dotnet build`（除非用户明确要求）。
+
+## JSON / 依赖（net472）
+
+- 使用 NuGet **`Newtonsoft.Json`**。
+- API 保持 net472 可编。
+
+## 路径锚点（SchemaLoader）
+
+- `AppDomain.CurrentDomain.BaseDirectory`；测试工程把 `schemas/` 拷到输出目录。

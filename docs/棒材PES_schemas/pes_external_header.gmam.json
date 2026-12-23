@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "data",
+  "fields": [
+    {
+      "name": "msgLength",
+      "type": "Chars",
+      "length": 6,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "lineNum",
+      "type": "Chars",
+      "length": 5,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "msgNum",
+      "type": "Chars",
+      "length": 10,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "msgType",
+      "type": "Chars",
+      "length": 1,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    }
+  ]
+}

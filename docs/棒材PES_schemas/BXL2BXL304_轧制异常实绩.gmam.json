@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "data",
+  "fields": [
+    {
+      "name": "FORM_ID",
+      "type": "Chars",
+      "length": 12,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "OPER_FLAG",
+      "type": "Chars",
+      "length": 1,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "ROLL_BATCH_NO",
+      "type": "Chars",
+      "length": 20,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "SEQ_NO",
+      "type": "Numeric",
+      "length": 4,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "FillChar",
+      "overflowFill": "9",
+      "align": "ByType",
+      "padFill": "\\0",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\0"
+    },
+    {
+      "name": "STATUS",
+      "type": "Chars",
+      "length": 1,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "REASON",
+      "type": "Chars",
+      "length": 40,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "LOCATION",
+      "type": "Chars",
+      "length": 4,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "DATETIME",
+      "type": "Chars",
+      "length": 14,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    },
+    {
+      "name": "LINE_CODE",
+      "type": "Chars",
+      "length": 7,
+      "scale": 0,
+      "rounding": "Truncate",
+      "overflow": "Truncate",
+      "overflowFill": "9",
+      "align": "Left",
+      "padFill": "\\s",
+      "missingPolicy": "TreatAsMissing",
+      "missingFill": "\\s"
+    }
+  ]
+}

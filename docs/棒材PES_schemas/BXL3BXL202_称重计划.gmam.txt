@@ -1,0 +1,20 @@
+# GMAM Schema
+version=1
+kind=data
+name|type|length|scale|rounding|overflow|overflowFill|align|padFill|missingPolicy|missingFill
+FORM_ID|Chars|12|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+OPER_FLAG|Chars|1|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+SENDER_CODE|Chars|2|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+RECEIVER_CODE|Chars|2|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+ROLL_BATCH_NO|Chars|20|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+STEEL_GRADE|Chars|16|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+DIAMETER|Numeric|6|2|Truncate|FillChar|9|ByType|\0|TreatAsMissing|\0
+LENGTH|Numeric|6|2|Truncate|FillChar|9|ByType|\0|TreatAsMissing|\0
+PIECE_COUNT|Numeric|4|0|Truncate|FillChar|9|ByType|\0|TreatAsMissing|\0
+WEIGHT|Numeric|8|3|Truncate|FillChar|9|ByType|\0|TreatAsMissing|\0
+BUNDLE_COUNT|Numeric|4|0|Truncate|FillChar|9|ByType|\0|TreatAsMissing|\0
+DATE|Chars|8|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+FURNACE_NO|Chars|12|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+ORDER_NO|Chars|20|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+OUTFURNDATE|Chars|8|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
+OUTFURNTIME|Chars|6|0|Truncate|Truncate|9|Left|\s|TreatAsMissing|\s
